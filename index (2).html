@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Doors for you</title>
+<meta name="claude:search" content="A surprise page where the reader opens four glowing doors one at a time, reads a note behind each, and ends on an I love you message.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Nunito:wght@400;700&display=swap">
+<style>
+body{margin:0;min-height:100vh}
+[hidden]{display:none!important}
+/* a 3D corridor you walk down, with a door at the end */
+:root{color-scheme:dark;--night:#171a3a;--deep:#0b0c1f;--text:#f4f1ff;--soft:#b9b6e0;--gold:#ffc766;--rose:#ff5f8a;--wood:#4a3f8f;--edge:#8a7be0}
+body{background:radial-gradient(circle at 50% 30%,var(--night),var(--deep) 75%);color:var(--text);font-family:Nunito,system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:0 auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{font:500 1.6rem/1.25 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+p{margin:0;line-height:1.6}
+.hint{color:var(--soft)}
+.stage{width:100%;height:440px;position:relative;overflow:hidden;border-radius:20px;background:var(--deep);perspective:700px}
+.world,.plane,.hinge,.door,.door *{position:absolute;transform-style:preserve-3d}
+.world{left:50%;top:50%;transform:translateZ(var(--walk,0px)) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform 1.4s cubic-bezier(.5,0,.2,1)}
+.plane{pointer-events:none}
+.world .end{transform-style:flat}
+.floor,.ceil{width:300px;height:630px;left:-150px;top:-315px;background:repeating-linear-gradient(90deg,#0000 0 58px,#0007 58px 60px),linear-gradient(#0b0c1f,#6a3d6e)}
+.floor{transform:translateY(210px) translateZ(-15px) rotateX(90deg)}
+.ceil{transform:translateY(-210px) translateZ(-15px) rotateX(90deg);filter:brightness(.55)}
+.side{width:630px;height:420px;left:-315px;top:-210px;background:repeating-linear-gradient(90deg,#8a7be055 0 4px,#0000 4px 120px),linear-gradient(90deg,#0b0c1f,#35306e)}
+.left{transform:translateX(-150px) translateZ(-15px) rotateY(90deg)}
+.right{transform:translateX(150px) translateZ(-15px) rotateY(90deg)}
+.end{width:300px;height:420px;left:-150px;top:-210px;background:#2b2760;transform:translateZ(-330px)}
+.inside{position:absolute;width:210px;height:330px;left:45px;top:90px;box-sizing:border-box;padding:18px;display:flex;align-items:center;justify-content:center;border-radius:105px 105px 0 0;background:radial-gradient(#fff3d6,var(--gold));box-shadow:0 0 70px var(--gold);color:#1a1030;font:italic 500 1.3rem/1.5 Fraunces,Georgia,serif}
+.hinge{width:210px;height:330px;left:-105px;top:-120px;transform:translateZ(-270px)}
+.door{inset:0;transform-origin:left center;transition:transform 1.3s cubic-bezier(.6,0,.3,1);cursor:pointer;border:0;padding:0;background:none}
+.face{inset:0;border-radius:105px 105px 0 0;box-sizing:border-box;border:7px solid var(--edge);background:linear-gradient(105deg,#62549f,var(--wood) 60%,#2f2766);display:flex;align-items:center;justify-content:center;color:var(--gold);font:500 4rem Fraunces,Georgia,serif;backface-visibility:hidden}
+.front{transform:translateZ(8px)}
+.back{transform:rotateY(180deg) translateZ(8px)}
+.front::before,.front::after{content:"";position:absolute;left:28px;right:28px;border:3px solid #0004;border-radius:6px;top:45px;height:80px;border-radius:60px 60px 6px 6px}
+.front::after{top:185px;height:95px;border-radius:6px}
+.knob{width:18px;height:18px;border-radius:50%;right:14px;top:175px;background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 45%,#8a5a10);transform:translateZ(8px)}
+.thick{width:16px;height:225px;right:-8px;top:105px;background:#2a2260;transform:rotateY(90deg)}
+.open .door{transform:rotateY(-108deg);pointer-events:none}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:4px}
+.next{border:0;border-radius:99px;padding:13px 30px;font:700 1rem Nunito,system-ui,sans-serif;background:var(--rose);color:#1a1030;cursor:pointer;box-shadow:0 5px 0 #a82e52}
+.next:active{transform:translateY(4px);box-shadow:0 1px 0 #a82e52}
+.finale{width:100%;height:300px;position:relative;perspective:800px}
+.spin{position:absolute;inset:0;transform-style:preserve-3d;animation:spin 5s linear infinite}
+.spin svg{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.love{font:italic 500 clamp(3rem,15vw,4.5rem)/1.1 Fraunces,Georgia,serif;color:var(--text);text-shadow:0 1px 0 #ff8fae,0 2px 0 #ff5f8a,0 3px 0 #e04772,0 4px 0 #c0365e,0 5px 0 #a02a4c,0 14px 24px #000a}
+.heart{position:fixed;bottom:-40px;color:var(--rose);animation:up linear forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh) rotateY(720deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.world,.door{transition:none}.spin{animation:none}.heart{display:none}}
+</style>
+
+<main>
+  <h1 id="title"></h1>
+  <p class="hint" id="hint"></p>
+  <div class="stage" id="frame">
+    <div class="world" id="world">
+      <div class="plane floor"></div><div class="plane ceil"></div>
+      <div class="plane side left"></div><div class="plane side right"></div>
+      <div class="plane end"><div class="inside" id="msg" aria-live="polite"></div></div>
+      <div class="hinge">
+        <button class="door" id="door">
+          <span class="face front"><b id="num"></b></span><span class="face back"></span>
+          <span class="knob"></span><span class="thick"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <button class="next" id="next" hidden></button>
+</main>
+
+<script>
+/* ===== CHANGE THESE ===== */
+const HER_NAME = "";   // example: "Priya"
+const YOUR_NAME = "";  // example: "Rahul"
+const MESSAGES = [
+  "Hey you. I made something, just for you.",
+  "Your smile can fix my worst day.",
+  "I keep saving little things to tell you.",
+  "There is one more thing I've wanted to say..."
+];
+/* ======================== */
+
+const $ = id => document.getElementById(id);
+let i = 0;
+
+function showDoor(){
+  $("title").textContent = HER_NAME ? `${HER_NAME}, this is for you` : "This is for you";
+  $("hint").textContent = `Door ${i+1} of ${MESSAGES.length}. Tap to open.`;
+  $("frame").classList.remove("open");
+  $("num").textContent = i + 1;
+  $("world").style.setProperty("--walk", "0px");
+  $("door").setAttribute("aria-label", "Open door " + (i+1));
+  $("msg").textContent = "";
+  $("next").hidden = true;
+}
+
+// the corridor tilts as she moves her finger or mouse
+addEventListener("pointermove", e => {
+  $("world").style.setProperty("--ry", (e.clientX / innerWidth - .5) * 10 + "deg");
+  $("world").style.setProperty("--rx", (.5 - e.clientY / innerHeight) * 6 + "deg");
+});
+
+$("door").onclick = () => {
+  $("msg").textContent = MESSAGES[i];
+  $("frame").classList.add("open");
+  $("hint").textContent = `Door ${i+1} of ${MESSAGES.length}`;
+  $("world").style.setProperty("--walk", "250px");
+  $("next").textContent = i < MESSAGES.length - 1 ? "Next door" : "One last thing";
+  $("next").hidden = false;
+};
+
+$("next").onclick = () => {
+  if (i < MESSAGES.length - 1) { i++; showDoor(); return; }
+  if ($("frame").hidden) { i = 0; $("frame").hidden = $("hint").hidden = false; document.querySelector(".love").remove(); document.querySelector(".finale").remove(); showDoor(); return; }
+  $("frame").hidden = $("hint").hidden = true;
+  $("title").textContent = HER_NAME ? `${HER_NAME},` : "So, here it is";
+  const love = document.createElement("p");
+  love.className = "love";
+  love.textContent = "I love you ❤";
+  if (YOUR_NAME) {
+    const s = document.createElement("span");
+    s.textContent = "— " + YOUR_NAME;
+    s.style.cssText = "display:block;font-size:1.3rem;color:var(--soft);margin-top:16px";
+    love.appendChild(s);
+  }
+  const fin = document.createElement("div");
+  fin.className = "finale";
+  const path = "M50 90C20 68 6 52 6 33C6 19 17 9 29 9C38 9 46 14 50 23C54 14 62 9 71 9C83 9 94 19 94 33C94 52 80 68 50 90Z";
+  let layers = "";
+  for (let z = -18; z <= 18; z += 2) layers += `<svg viewBox="0 0 100 100" style="transform:translateZ(${z}px)"><path d="${path}" fill="${Math.abs(z) === 18 ? "#ff5f8a" : "#b52d55"}"/></svg>`;
+  fin.innerHTML = `<div class="spin">${layers}</div>`;
+  $("title").after(fin, love);
+  $("next").textContent = "Open the doors again";
+  for (let h = 0; h < 30; h++) {
+    const e = document.createElement("span");
+    e.className = "heart"; e.textContent = "❤";
+    e.style.left = Math.random()*95 + "vw";
+    e.style.fontSize = 14 + Math.random()*22 + "px";
+    e.style.animationDuration = 3 + Math.random()*3 + "s";
+    e.style.animationDelay = Math.random()*2 + "s";
+    e.onanimationend = () => e.remove();
+    document.body.appendChild(e);
+  }
+};
+
+showDoor();
+</script>
+
+</html>
